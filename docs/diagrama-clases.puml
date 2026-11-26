@@ -1,0 +1,173 @@
+@startuml diagrama-clases
+!pragma layout smetana
+title Lavadero La Espuma — Diagrama de clases del dominio
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor white
+  BorderColor #33615f
+  ArrowColor #33615f
+}
+hide empty members
+
+package "Entidades" {
+  class Cliente {
+    - id : Long
+    - nombre : String
+    - email : String
+    - telefono : String
+    - jubilado : boolean
+  }
+
+  class Vehiculo {
+    - id : Long
+    - modelo : String
+    - matricula : String
+    - tipo : TipoVehiculo
+  }
+
+  class Turno {
+    - id : Long
+    - inicio : LocalDateTime
+    - fin : LocalDateTime
+    - lavadores : int
+    - servicio : TipoServicio
+    - estado : EstadoTurno
+    - origen : OrigenReserva
+    - creadoEn : LocalDateTime
+    - precio : BigDecimal
+    - lavadoGratis : boolean
+    - montoSena : BigDecimal
+    - estadoSena : EstadoSena
+    - vencimientoSena : LocalDateTime
+    - pagado : boolean
+    + ocupaLugar() : boolean
+    + seSuperponeCon(otro : Turno) : boolean
+    + debeMarcarseAusente(ahora, tolerancia) : boolean
+    + senaVencida(ahora) : boolean
+    + pagarSena(ahora) : Cobro
+    + iniciar()
+    + finalizar()
+    + cancelar(devolverSena : boolean)
+    + marcarAusente()
+    + anularPorSenaVencida()
+    + cobrarSaldo(ahora) : Cobro
+    + saldo() : BigDecimal
+  }
+
+  class Cobro {
+    - id : Long
+    - concepto : ConceptoCobro
+    - monto : BigDecimal
+    - fecha : LocalDateTime
+  }
+}
+
+package "Enums" {
+  enum TipoVehiculo {
+    SEDAN
+    SUV
+    CAMIONETA
+  }
+  enum TipoServicio {
+    EXTERIOR
+    INTERIOR
+    COMPLETO
+  }
+  enum EstadoTurno {
+    PENDIENTE
+    EN_PROCESO
+    FINALIZADO
+    AUSENTE
+    CANCELADO
+  }
+  enum EstadoSena {
+    NO_CORRESPONDE
+    PENDIENTE
+    PAGADA
+    DEVUELTA
+    PERDIDA
+    NO_PAGADA
+  }
+  enum OrigenReserva {
+    LOCAL
+    APP
+  }
+  enum ConceptoCobro {
+    SENA
+    SALDO
+  }
+}
+
+package "Reglas del negocio (usan PropiedadesLavadero)" {
+  class ReglasHorario {
+    + validar(inicio, fin, ahora)
+  }
+  note bottom of ReglasHorario
+    pasado → día cerrado / feriado →
+    grilla de 15' → apertura y cierre
+  end note
+
+  class ReglasDisponibilidad {
+    + validar(nuevo : Turno, turnosDelDia : List<Turno>)
+  }
+  note bottom of ReglasDisponibilidad
+    1 auto = 1 turno por día;
+    en cada instante: boxes ≤ 2 y lavadores ≤ 3
+  end note
+
+  class CalculadoraPrecios {
+    + cotizar(vehiculo, cliente, servicio, fecha, lavadoGratis) : Cotizacion
+  }
+
+  class PoliticaSena {
+    + corresponde(servicio, tipoVehiculo) : boolean
+    + monto(total) : BigDecimal
+    + vencimiento(origen, creadoEn, inicio) : LocalDateTime
+    + seDevuelve(ahora, inicio) : boolean
+  }
+
+  class ProgramaFidelidad {
+    + tienePremio(turnosDelCliente : List<Turno>) : boolean
+  }
+
+  class Cotizacion <<record>> {
+    precioServicio : BigDecimal
+    descuentoLavadoGratis : BigDecimal
+    total : BigDecimal
+    sena : BigDecimal
+    + saldo() : BigDecimal
+  }
+}
+
+package "Repositorios (interfaces, implementación en memoria)" {
+  interface ClienteRepository
+  interface VehiculoRepository
+  interface TurnoRepository
+  interface CobroRepository
+}
+
+Cliente "1" <-- "0..*" Vehiculo : pertenece a >
+Vehiculo "1" <-- "0..*" Turno : corresponde a >
+Turno "1" <-- "0..2" Cobro : corresponde a >
+
+Vehiculo --> TipoVehiculo
+Turno --> TipoServicio
+Turno --> EstadoTurno
+Turno --> EstadoSena
+Turno --> OrigenReserva
+Cobro --> ConceptoCobro
+
+CalculadoraPrecios ..> Cotizacion : crea
+CalculadoraPrecios ..> PoliticaSena : usa
+ReglasDisponibilidad ..> Turno
+ProgramaFidelidad ..> Turno
+
+ClienteRepository ..> Cliente
+VehiculoRepository ..> Vehiculo
+TurnoRepository ..> Turno
+CobroRepository ..> Cobro
+
+@enduml
