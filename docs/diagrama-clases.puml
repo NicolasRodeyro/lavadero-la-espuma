@@ -139,6 +139,7 @@ package "Reglas del negocio (usan PropiedadesLavadero)" {
     total : BigDecimal
     sena : BigDecimal
     + saldo() : BigDecimal
+    + esLavadoGratis() : boolean
   }
 }
 
