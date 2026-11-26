@@ -75,6 +75,58 @@ public class Turno {
         }
     }
 
+    public Cobro pagarSena(LocalDateTime ahora) {
+        if (estado != EstadoTurno.PENDIENTE) {
+            throw new ReglaNegocioException("TURNO_NO_PENDIENTE", "Solo se paga la seña de un turno pendiente; está " + estado);
+        }
+        if (estadoSena != EstadoSena.PENDIENTE) {
+            throw new ReglaNegocioException("SENA_NO_PENDIENTE", "No hay seña pendiente de pago; está " + estadoSena);
+        }
+        estadoSena = EstadoSena.PAGADA;
+        return new Cobro(this, ConceptoCobro.SENA, montoSena, ahora);
+    }
+
+    // Reserva por la app sin seña dentro del plazo: el turno se cae solo.
+    public boolean senaVencida(LocalDateTime ahora) {
+        return estado == EstadoTurno.PENDIENTE && estadoSena == EstadoSena.PENDIENTE
+                && !ahora.isBefore(vencimientoSena);
+    }
+
+    public void anularPorSenaVencida() {
+        estado = EstadoTurno.CANCELADO;
+        estadoSena = EstadoSena.NO_PAGADA;
+    }
+
+    // Si devolverSena es falso (avisó con menos de 2 h), la seña pagada se pierde.
+    public void cancelar(boolean devolverSena) {
+        if (estado != EstadoTurno.PENDIENTE) {
+            throw new ReglaNegocioException("TURNO_NO_PENDIENTE", "Solo se puede cancelar un turno pendiente; está " + estado);
+        }
+        estado = EstadoTurno.CANCELADO;
+        if (estadoSena == EstadoSena.PAGADA) {
+            estadoSena = devolverSena ? EstadoSena.DEVUELTA : EstadoSena.PERDIDA;
+        } else if (estadoSena == EstadoSena.PENDIENTE) {
+            estadoSena = EstadoSena.NO_PAGADA;
+        }
+    }
+
+    // Solo se cobra un turno finalizado ("completado" en RF-10), y una sola vez.
+    public Cobro cobrarSaldo(LocalDateTime ahora) {
+        if (estado != EstadoTurno.FINALIZADO) {
+            throw new ReglaNegocioException("TURNO_NO_FINALIZADO", "Solo se puede cobrar un turno finalizado; está " + estado);
+        }
+        if (pagado) {
+            throw new ReglaNegocioException("TURNO_YA_COBRADO", "El turno ya fue cobrado");
+        }
+        pagado = true;
+        return new Cobro(this, ConceptoCobro.SALDO, saldo(), ahora);
+    }
+
+    // Lo que falta pagar al retirar: el precio congelado menos la seña que ya dejó.
+    public BigDecimal saldo() {
+        return estadoSena == EstadoSena.PAGADA ? precio.subtract(montoSena) : precio;
+    }
+
     // Solo los turnos que todavía pueden usar el box y los lavadores cuentan para la capacidad.
     public boolean ocupaLugar() {
         return estado == EstadoTurno.PENDIENTE || estado == EstadoTurno.EN_PROCESO;

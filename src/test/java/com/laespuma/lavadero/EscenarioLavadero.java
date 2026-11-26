@@ -13,9 +13,11 @@ import com.laespuma.lavadero.domain.TipoVehiculo;
 import com.laespuma.lavadero.domain.Turno;
 import com.laespuma.lavadero.domain.Vehiculo;
 import com.laespuma.lavadero.repository.ClienteRepository;
+import com.laespuma.lavadero.repository.CobroRepository;
 import com.laespuma.lavadero.repository.TurnoRepository;
 import com.laespuma.lavadero.repository.VehiculoRepository;
 import com.laespuma.lavadero.repository.memoria.ClienteRepositoryEnMemoria;
+import com.laespuma.lavadero.repository.memoria.CobroRepositoryEnMemoria;
 import com.laespuma.lavadero.repository.memoria.TurnoRepositoryEnMemoria;
 import com.laespuma.lavadero.repository.memoria.VehiculoRepositoryEnMemoria;
 import com.laespuma.lavadero.service.ServicioTurnos;
@@ -32,8 +34,9 @@ public class EscenarioLavadero {
     public final ClienteRepository clientes = new ClienteRepositoryEnMemoria();
     public final VehiculoRepository vehiculos = new VehiculoRepositoryEnMemoria();
     public final TurnoRepository turnos = new TurnoRepositoryEnMemoria();
+    public final CobroRepository cobros = new CobroRepositoryEnMemoria();
     public final PoliticaSena politicaSena = new PoliticaSena(propiedades);
-    public final ServicioTurnos servicioTurnos = new ServicioTurnos(turnos, vehiculos,
+    public final ServicioTurnos servicioTurnos = new ServicioTurnos(turnos, vehiculos, cobros,
             new ReglasHorario(propiedades), new ReglasDisponibilidad(propiedades),
             new CalculadoraPrecios(propiedades, politicaSena), politicaSena,
             new ProgramaFidelidad(propiedades), propiedades, reloj);
