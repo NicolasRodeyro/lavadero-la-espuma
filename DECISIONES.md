@@ -100,7 +100,11 @@ Hice **una sola ronda** de consultas (el enunciado permite dos). Pregunté solo 
 
 ## 6. El cambio de Marta
 
-*Pendiente: todavía no llegó el correo con el cambio de reglas.*
+No recibí el correo con el cambio de reglas antes de la entrega, así que no hay cambios que documentar.
+
+El diseño está preparado para incorporarlo con pocos cambios:
+- Si cambia un valor (precios, recargos, descuento de jubilado, seña, plazos, horario, días abiertos, boxes, lavadores, duraciones, feriados o lavados para el premio), se modifica solo `application.yml`. Los turnos ya reservados conservan su precio y su seña.
+- Si cambia una regla, se modifica la clase que la tiene y su test: `ReglasHorario`, `ReglasDisponibilidad`, `CalculadoraPrecios`, `PoliticaSena` o `ProgramaFidelidad`.
 
 ## 7. Qué falta y cómo lo resolvería
 
