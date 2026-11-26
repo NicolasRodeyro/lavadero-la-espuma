@@ -119,7 +119,7 @@ package "Reglas del negocio (usan PropiedadesLavadero)" {
   end note
 
   class CalculadoraPrecios {
-    + cotizar(vehiculo, cliente, servicio, fecha, lavadoGratis) : Cotizacion
+    + cotizar(vehiculo, servicio, fecha, lavadoGratis) : Cotizacion
   }
 
   class PoliticaSena {
