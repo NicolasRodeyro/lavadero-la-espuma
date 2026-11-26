@@ -1,6 +1,7 @@
 package com.laespuma.lavadero.domain;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -56,6 +57,22 @@ public class Turno {
             throw new ReglaNegocioException("TURNO_NO_EN_PROCESO", "Solo se puede finalizar un turno en proceso; está " + estado);
         }
         estado = EstadoTurno.FINALIZADO;
+    }
+
+    // A los 15 minutos justos sin llegar ya es ausente (turno de las 18:00 → ausente a las 18:15).
+    public boolean debeMarcarseAusente(LocalDateTime ahora, Duration tolerancia) {
+        return estado == EstadoTurno.PENDIENTE && !ahora.isBefore(inicio.plus(tolerancia));
+    }
+
+    // Libera box y lavadores; si había dejado seña, la pierde.
+    public void marcarAusente() {
+        if (estado != EstadoTurno.PENDIENTE) {
+            throw new ReglaNegocioException("TURNO_NO_PENDIENTE", "Solo un turno pendiente puede quedar ausente; está " + estado);
+        }
+        estado = EstadoTurno.AUSENTE;
+        if (estadoSena == EstadoSena.PAGADA) {
+            estadoSena = EstadoSena.PERDIDA;
+        }
     }
 
     // Solo los turnos que todavía pueden usar el box y los lavadores cuentan para la capacidad.
