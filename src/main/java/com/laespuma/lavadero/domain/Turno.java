@@ -41,6 +41,23 @@ public class Turno {
         this.pagado = false;
     }
 
+    public void iniciar() {
+        if (estado != EstadoTurno.PENDIENTE) {
+            throw new ReglaNegocioException("TURNO_NO_PENDIENTE", "Solo se puede iniciar un turno pendiente; está " + estado);
+        }
+        if (estadoSena == EstadoSena.PENDIENTE) {
+            throw new ReglaNegocioException("SENA_NO_PAGADA", "No se puede iniciar el turno: falta pagar la seña");
+        }
+        estado = EstadoTurno.EN_PROCESO;
+    }
+
+    public void finalizar() {
+        if (estado != EstadoTurno.EN_PROCESO) {
+            throw new ReglaNegocioException("TURNO_NO_EN_PROCESO", "Solo se puede finalizar un turno en proceso; está " + estado);
+        }
+        estado = EstadoTurno.FINALIZADO;
+    }
+
     // Solo los turnos que todavía pueden usar el box y los lavadores cuentan para la capacidad.
     public boolean ocupaLugar() {
         return estado == EstadoTurno.PENDIENTE || estado == EstadoTurno.EN_PROCESO;

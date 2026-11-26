@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TurnoTest {
 
@@ -42,6 +43,36 @@ class TurnoTest {
 
         assertThat(de10a11.seSuperponeCon(turno(11, 0, 11, 30, BigDecimal.ZERO))).isFalse();
         assertThat(de10a11.seSuperponeCon(turno(9, 30, 10, 0, BigDecimal.ZERO))).isFalse();
+    }
+
+    @Test
+    void unTurnoPendienteSeIniciaYDespuesSeFinaliza() {
+        Turno turno = turno(10, 0, 10, 30, BigDecimal.ZERO);
+
+        turno.iniciar();
+        assertThat(turno.getEstado()).isEqualTo(EstadoTurno.EN_PROCESO);
+
+        turno.finalizar();
+        assertThat(turno.getEstado()).isEqualTo(EstadoTurno.FINALIZADO);
+        assertThat(turno.ocupaLugar()).isFalse();
+    }
+
+    @Test
+    void noSePuedeFinalizarUnTurnoQueNoEmpezo() {
+        Turno turno = turno(10, 0, 10, 30, BigDecimal.ZERO);
+
+        assertThatThrownBy(turno::finalizar)
+                .isInstanceOf(ReglaNegocioException.class)
+                .extracting("regla").isEqualTo("TURNO_NO_EN_PROCESO");
+    }
+
+    @Test
+    void noSePuedeIniciarConLaSenaSinPagar() {
+        Turno turno = turno(10, 0, 11, 0, new BigDecimal("6500"));
+
+        assertThatThrownBy(turno::iniciar)
+                .isInstanceOf(ReglaNegocioException.class)
+                .extracting("regla").isEqualTo("SENA_NO_PAGADA");
     }
 
     private Turno turno(int horaInicio, int minInicio, int horaFin, int minFin, BigDecimal sena) {
