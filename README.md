@@ -121,8 +121,14 @@ src/main/java/com/laespuma/lavadero/
 
 ## Uso de inteligencia artificial
 
-<!-- Completar con mis palabras. -->
+**Herramienta.** Usé Claude Code (modelo Claude Opus), un asistente de programación que trabaja en la terminal sobre el repositorio.
 
-- **Herramientas:**
-- **Para qué partes:**
-- **Un caso en que corregí o descarté una sugerencia:**
+**Cómo lo usé.**
+- Escribí un prompt con todo el contexto: el enunciado, las respuestas de Marta, mis tres supuestos (seña por la app con menos de 24 h, lavado gratis con descuento de jubilado, feriados como lista configurable), la arquitectura y las restricciones.
+- Le pedí trabajar por etapas: estructura, diagrama, dominio, precios, agenda, cobros, API, los 19 casos y la documentación. Revisé cada etapa antes de pasar a la siguiente.
+- El asistente escribió la mayor parte del código. Yo revisé el diseño, corrí los tests y ajusté la documentación.
+- Las preguntas a Marta y las decisiones de negocio son mías.
+
+**Casos en que corregí o descarté lo que propuso.**
+- **Verificar antes de fijar resultados.** No acepté los resultados de los 19 casos tal como salían. Le pedí verificar cada uno contra las reglas antes de escribir el test, y que avisara si algo no cerraba en lugar de forzarlo. Esa revisión mostró que C13 y C08 cumplen dos reglas a la vez. Por eso el orden de las validaciones importa: primero se revisa si el horario ya pasó y la grilla, y recién después la capacidad.
+
