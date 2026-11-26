@@ -1,0 +1,4 @@
+# Normaliza finales de línea; mvnw tiene que quedar con LF para correr en Linux/Mac.
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
