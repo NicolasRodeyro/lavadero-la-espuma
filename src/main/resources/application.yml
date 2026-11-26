@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: lavadero-la-espuma
+
+lavadero:
+  zona-horaria: America/Argentina/Buenos_Aires
+
+  agenda:
+    apertura: "09:00"
+    cierre: "19:00"            # el turno puede terminar a las 19:00 justo
+    dias-abiertos: [TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
+    minutos-grilla: 15         # turnos a las :00, :15, :30 y :45
+    boxes: 2
+    lavadores: 3
+    minutos-tolerancia-ausente: 15
+    # Feriados nacionales 2027 (cerrado). Los trasladables ya están movidos al lunes.
+    # El Jueves Santo (25/03) no figura: Marta abre. Verificar contra el calendario oficial.
+    feriados:
+      - 2027-01-01   # Año Nuevo
+      - 2027-02-08   # Carnaval
+      - 2027-02-09   # Carnaval
+      - 2027-03-24   # Día de la Memoria
+      - 2027-03-26   # Viernes Santo
+      - 2027-04-02   # Malvinas
+      - 2027-05-01   # Día del Trabajador
+      - 2027-05-25   # Revolución de Mayo
+      - 2027-06-20   # Belgrano
+      - 2027-06-21   # Güemes (17/06, trasladado)
+      - 2027-07-09   # Independencia
+      - 2027-08-16   # San Martín (17/08, trasladado)
+      - 2027-10-11   # Diversidad Cultural (12/10, trasladado)
+      - 2027-11-20   # Soberanía Nacional
+      - 2027-12-08   # Inmaculada Concepción
+      - 2027-12-25   # Navidad
+
+  servicios:
+    EXTERIOR: { duracion-minutos: 30, lavadores: 1 }
+    INTERIOR: { duracion-minutos: 45, lavadores: 1 }
+    COMPLETO: { duracion-minutos: 60, lavadores: 2 }
+
+  precios:
+    # Lista vigente desde el 01/03/2027 (respuesta de Marta)
+    base-sedan:
+      EXTERIOR: 9500
+      INTERIOR: 12000
+      COMPLETO: 18000
+    recargo-porcentaje:        # sobre el precio del sedán
+      SEDAN: 0
+      SUV: 20
+      CAMIONETA: 40
+    descuento-jubilado-porcentaje: 10
+    dias-descuento-jubilado: [TUESDAY, WEDNESDAY, THURSDAY]
+    redondeo: 100              # siempre hacia arriba
+
+  sena:
+    porcentaje: 30
+    servicios: [COMPLETO]
+    tipos-vehiculo: [SUV, CAMIONETA]
+    horas-para-pagar-reserva-app: 24
+    horas-anticipacion-devolucion: 2
+
+  fidelidad:
+    lavados-para-premio: 5     # cada 5 lavados finalizados, el siguiente tiene un exterior gratis
